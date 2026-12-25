@@ -55,20 +55,30 @@ This is, in a nutshell, how Bazooktail was born.
         </tr>
         <tr>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Luminosity.gif" alt="Pulse Effect" />
+            <img src="assets/Preview_Luminosity.gif" alt="Luminosity Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Neon.gif" alt="Rotation Effect" />
+            <img src="assets/Preview_Neon.gif" alt="Saturation Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Inversion.gif" alt="Vibration Effect" />
+            <img src="assets/Preview_Inversion.gif" alt="Inversion Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Hue.gif" alt="Vibration Effect" />
+            <img src="assets/Preview_Hue.gif" alt="Hue Effect" />
           </td>
         </tr>
       </table>
     - *Glow* : Adds a glowing light around your logos.
+      <table>
+        <tr>
+          <th align="center">Glow (Single or Double)</th>
+        </tr>
+        <tr>
+          <td align="center" valign="middle" width="50%">
+            <img src="assets/Preview_Glow.gif" alt="Glow Effect" />
+          </td>
+        </tr>
+      </table>
   - **Interference & Corruption:** 3 effects affecting the integrity of your logos.
     - *TV Static Noise* : The classic signal loss on your TV from the old days.
     - *Slice Distortion* : Slices of the logo being shifted, usually combined with the chromatic aberration for digital interferences.
