@@ -58,7 +58,7 @@ This is, in a nutshell, how Bazooktail was born.
             <img src="assets/Preview_Luminosity.gif" alt="Pulse Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Greyscale.gif" alt="Rotation Effect" />
+            <img src="assets/Preview_Neon.gif" alt="Rotation Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
             <img src="assets/Preview_Inversion.gif" alt="Vibration Effect" />
