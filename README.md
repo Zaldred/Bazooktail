@@ -29,8 +29,8 @@ This is, in a nutshell, how Bazooktail was born.
       <table>
         <tr>
           <th align="center">Pulse / Scale</th>
-          <th align="center">Oscillation & Rotation</th>
-          <th align="center">Vibration & Jitter</th>
+          <th align="center">Oscillation</th>
+          <th align="center">Vibration</th>
         </tr>
         <tr>
           <td align="center" valign="middle" width="33%">
@@ -48,9 +48,9 @@ This is, in a nutshell, how Bazooktail was born.
     - *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos.
       <table>
         <tr>
-          <th align="center">Brightness & Darkness</th>
-          <th align="center">GreyScale & Neon</th>
-          <th align="center">Inversion & Solarization</th>
+          <th align="center">Darkness</th>
+          <th align="center">Neon</th>
+          <th align="center">Inversion</th>
           <th align="center">Hue</th>
         </tr>
         <tr>
@@ -71,7 +71,7 @@ This is, in a nutshell, how Bazooktail was born.
     - *Glow* : Adds a glowing light around your logos.
       <table>
         <tr>
-          <th align="center">Glow (Single or Double)</th>
+          <th align="center">Glow (Double)</th>
         </tr>
         <tr>
           <td align="center" valign="middle" width="30%">
