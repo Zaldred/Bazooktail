@@ -1,6 +1,6 @@
 # Bazooktail
 
-A lightweight, customizable, 60-FPS Python/Tkinter executable launcher featuring dynamic background layouts and real-time shader-like logo animations.
+A open-source, lightweight, customizable, 60-FPS Python/Tkinter executable launcher featuring dynamic background layouts and real-time shader-like logo animations.
 
 ## 🚀 Bazooktail : Create your Launcher with your own Ingredients !
 
@@ -10,8 +10,8 @@ Bazooktail is the fusion of `Bazooka` (because it's a launcher) and `Cocktail` (
 
 ## 🍹 The Proof of Concept
 
-The idea came from a discussion I had with one of my friends on Discord about playing windows games in WINE via Batocera. He told me he couldn't run the expansion of one of his games from within the main game. As we all know, some games, especially older ones, have separate executables to run from the game installation folder.
-Mods and other custom modifications did exist to solve this minor problem but the seed was planted in my mind.
+The idea came from a discussion I had with one of my friends on Discord about playing windows games in WINE via Batocera. He told me he couldn't run the expansion of one of his games from within the main game. As we all know, some games, especially older ones, have separate executables to run from the game installation folder.\
+Mods and other custom modifications did exist to solve this minor problem but the seed was planted in my mind.\
 So I decided to create a very simple fullscreen launcher as Proof of Concept and handed it over to my friend. He loved it and wanted more !
 This is, in a nutshell, how Bazooktail was born.
 
@@ -48,7 +48,7 @@ This is, in a nutshell, how Bazooktail was born.
 ## 📦 Installation & Quick Start
 
 1. **How to use it:**
-  Simply download the release and extract it somewhere meaningful; usually inside your game directory.
+  Simply download the release and extract it somewhere meaningful; usually inside your game directory.\
   Make sure the "assets" folder is present as this is where your images are being used from.
 
 ## 💻 Compatibility & Requirements
@@ -65,7 +65,6 @@ This is, in a nutshell, how Bazooktail was born.
 > **Wine** For optimal performance under Wine, set the Wine prefix Windows version to **Windows 10** via `winecfg`.
   * If you're planning on using `Bazooktailor` in Wine, you might want to install the **corefonts** prefix for best experience.
   * Keeping `Close on Launch` disabled is recommended if you're running Bazooktail inside a Wine prefix or bottle via Batocera.
-
 
 ---
 
@@ -88,6 +87,14 @@ This is, in a nutshell, how Bazooktail was born.
 
 Bazooktail & Bazooktailor created by **Zaldred**
 
-A big *Thank you bro* to my friend **Tempel Ov Death** for planting the seed and for acknowledging the Proof of Concept.
+A big *Thank you bro* to my friend **Tempel Ov Death** for planting the seed and for acknowledging the Proof of Concept.\
 I'd like to thank the **Batocera Team** for their work and **Snapouille** for his Batocera Theme.
 
+---
+
+## 📜 License & Terms of Use
+
+This project is **free and open-source** for personal and community use, distributed under the **PolyForm Noncommercial License 1.0.0** (or **CC BY-NC-SA 4.0**).
+
+* ✅ **Allowed:** Download, use, modify, and share the source code or executables for free.
+* ❌ **Prohibited:** Selling this software, bundling it into paid packages, or using it for any commercial purpose without explicit permission from the author.
