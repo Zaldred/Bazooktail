@@ -83,6 +83,20 @@ This is, in a nutshell, how Bazooktail was born.
     - *TV Static Noise* : The classic signal loss on your TV from the old days.
     - *Slice Distortion* : Slices of the logo being shifted, usually combined with the chromatic aberration for digital interferences.
     - *Chromatic Aberration* : available with Red/Cyan, Green/Magenta, Blue/Yellow or RGB Tri-Split coloring.
+      <table>
+        <tr>
+          <th align="center">TV Noise</th>
+          <th align="center">Glitch : Slicing & Chromatic Aberration combined</th>
+        </tr>
+        <tr>
+          <td align="center" valign="middle" width="50%">
+            <img src="assets/Preview_TVNoise.gif" alt="TV Noise Effect" />
+          </td>
+          <td align="center" valign="middle" width="50%">
+            <img src="assets/Preview_Glitch.gif" alt="Glitch Effect" />
+          </td>
+        </tr>
+      </table>
   - **Extra Effects:** Other special effects which can be added to your logos.
     - *Outer Lining* : Geometric outer frames including Rectangle, Ellipse, Diamond and even the actual silhouette.
     - *Target Routing Matrix:* Some sort of "Mixer" to apply active effects independently to your *Logo* or the *Contour* or both *Merged* into one.
