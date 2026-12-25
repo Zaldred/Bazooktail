@@ -94,7 +94,7 @@ I'd like to thank the **Batocera Team** for their work and **Snapouille** for hi
 
 ## 📜 License & Terms of Use
 
-This project is **free and open-source** for personal and community use, distributed under the **PolyForm Noncommercial License 1.0.0** (or **CC BY-NC-SA 4.0**).
+This project is **free and open-source** for personal, educational, and non-commercial community use under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** license.
 
-* ✅ **Allowed:** Download, use, modify, and share the source code or executables for free.
-* ❌ **Prohibited:** Selling this software, bundling it into paid packages, or using it for any commercial purpose without explicit permission from the author.
+* ✅ **Free Use & Modification:** You are free to download, use, modify, and redistribute the source code or compiled executables **for free**, provided you **credit the original author** and keep any derivative works under the same license.
+* ❌ **Commercial Use & Resale:** Selling this software, bundling it into paid products, or using it for commercial purposes is **strictly prohibited without prior written consent** from the author. If you wish to use or distribute this software commercially, please contact the author to request explicit permission.
