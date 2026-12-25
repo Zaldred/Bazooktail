@@ -23,22 +23,22 @@ This is, in a nutshell, how Bazooktail was born.
 - **60-FPS Visual Effects Engine:** All effects applied to your logos are based on a 60-FPS cycle to allow synchronized animation loops.
 - **Featured Effects:**
   - **Geometry & Motion:** 3 effects affecting the movement of your logos
-    *Pulse/Scale* : *Throbbing*, *Breathing* and *Heartbeating*
-    *Oscillation* : Partial *Rotation* with optional full *Spin* physics
-    *Vibration* : The classic *Jitter* effect
-    | Pulse | Oscillation | Vibration |
-    | :--- | :--- | :--- |
-    | ![Launcher Preview](assets/Preview_Pulse.gif) | ![Launcher Preview](assets/Preview_Rotation.gif) | ![Launcher Preview](assets/Preview_Vibration.gif) |
+    - *Pulse/Scale* : *Throbbing*, *Breathing* and *Heartbeating*
+    - *Oscillation* : Partial *Rotation* with optional full *Spin* physics
+    - *Vibration* : The classic *Jitter* effect
+      | Pulse | Oscillation | Vibration |
+      | :--- | :--- | :--- |
+      | ![Launcher Preview](assets/Preview_Pulse.gif) | ![Launcher Preview](assets/Preview_Rotation.gif) | ![Launcher Preview](assets/Preview_Vibration.gif) |
   - **Colorization & Light:** 5 effects affecting the coloring of your logos
-    *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos
-    *Glow* : Adds a glowing light around your logos
+    - *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos
+    - *Glow* : Adds a glowing light around your logos
   - **Interference & Corruption:** 3 effects affecting the integrity of your logos
-    *TV Static Noise* : The classic signal loss on your TV from the old days
-    *Slice Distortion* : Slices of the logo being shifted, usually combined with the chromatic aberration for digital interferences.
-    *Chromatic Aberration* : available with Red/Cyan, Green/Magenta, Blue/Yellow or RGB Tri-Split coloring
+    - *TV Static Noise* : The classic signal loss on your TV from the old days
+    - *Slice Distortion* : Slices of the logo being shifted, usually combined with the chromatic aberration for digital interferences.
+    - *Chromatic Aberration* : available with Red/Cyan, Green/Magenta, Blue/Yellow or RGB Tri-Split coloring
   - **Extra Effects:** Other special effects which can be added to your logos
-    *Outer Lining* : Geometric outer frames including Rectangle, Ellipse, Diamond and even the actual silhouette
-    *Target Routing Matrix:* Some sort of "Mixer" to apply active effects independently to your *Logo* or the *Contour* or both *Merged* into one.
+    - *Outer Lining* : Geometric outer frames including Rectangle, Ellipse, Diamond and even the actual silhouette
+    - *Target Routing Matrix:* Some sort of "Mixer" to apply active effects independently to your *Logo* or the *Contour* or both *Merged* into one.
 - **Full Controller, Keyboard and/or Mouse Navigation:** Navigate with arrow keys, launch with `Enter`, exit with `Esc`, and hot-reload changes on the fly with `F5`.
 
 ### 🛠️ Bazooktailor : The Studio Configurator
