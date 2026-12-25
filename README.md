@@ -46,6 +46,28 @@ This is, in a nutshell, how Bazooktail was born.
       </table>
   - **Colorization & Light:** 5 effects affecting the coloring of your logos.
     - *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos.
+      <table>
+        <tr>
+          <th align="center">Brightness & Darkness</th>
+          <th align="center">GreyScale & Neon</th>
+          <th align="center">Inversion & Solarization</th>
+          <th align="center">Hue</th>
+        </tr>
+        <tr>
+          <td align="center" valign="middle" width="33%">
+            <img src="assets/Preview_Luminosity.gif" alt="Pulse Effect" />
+          </td>
+          <td align="center" valign="middle" width="33%">
+            <img src="assets/Preview_Greyscale.gif" alt="Rotation Effect" />
+          </td>
+          <td align="center" valign="middle" width="33%">
+            <img src="assets/Preview_Inversion.gif" alt="Vibration Effect" />
+          </td>
+          <td align="center" valign="middle" width="33%">
+            <img src="assets/Preview_Hue.gif" alt="Vibration Effect" />
+          </td>
+        </tr>
+      </table>
     - *Glow* : Adds a glowing light around your logos.
   - **Interference & Corruption:** 3 effects affecting the integrity of your logos.
     - *TV Static Noise* : The classic signal loss on your TV from the old days.
