@@ -6,7 +6,7 @@ A open-source, lightweight, customizable, 60-FPS Python/Tkinter executable launc
 
 Bazooktail is the fusion of `Bazooka` (because it's a launcher) and `Cocktail` (because you can mix ingredients).
 
-![Launcher Preview](assets/preview_mosaic.png)
+![Launcher Preview](assets/Preview_Mosaic.jpg)
 
 ## 🍹 The Proof of Concept
 
