@@ -99,6 +99,20 @@ This is, in a nutshell, how Bazooktail was born.
       </table>
   - **Extra Effects:** Other special effects which can be added to your logos.
     - *Outer Lining* : Geometric outer frames including Rectangle, Ellipse, Diamond and even the actual silhouette.
+      <table>
+        <tr>
+          <th align="center">Rectangle</th>
+          <th align="center">Silhouette</th>
+        </tr>
+        <tr>
+          <td align="center" valign="middle" width="50%">
+            <img src="assets/Preview_Rectangle.gif" alt="Rectangle" />
+          </td>
+          <td align="center" valign="middle" width="50%">
+            <img src="assets/Preview_Silhouette.gif" alt="Silhouette" />
+          </td>
+        </tr>
+      </table>
     - *Target Routing Matrix:* Some sort of "Mixer" to apply active effects independently to your *Logo* or the *Contour* or both *Merged* into one.
 - **Full Controller, Keyboard and/or Mouse Navigation:** Navigate with arrow keys, launch with `Enter`, exit with `Esc`, and hot-reload changes on the fly with `F5`.
 
