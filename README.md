@@ -34,13 +34,13 @@ This is, in a nutshell, how Bazooktail was born.
         </tr>
         <tr>
           <td align="center" valign="middle" width="33%">
-            <img src="assets/Preview_Pulse.gif" alt="Pulse Effect" />
+            <img src="assets/Preview_Pulse1.gif" alt="Pulse Effect" />
           </td>
           <td align="center" valign="middle" width="33%">
-            <img src="assets/Preview_Rotation.gif" alt="Rotation Effect" />
+            <img src="assets/Preview_Rotation1.gif" alt="Rotation Effect" />
           </td>
           <td align="center" valign="middle" width="33%">
-            <img src="assets/Preview_Vibration.gif" alt="Vibration Effect" />
+            <img src="assets/Preview_Vibration1.gif" alt="Vibration Effect" />
           </td>
         </tr>
       </table>
@@ -55,16 +55,16 @@ This is, in a nutshell, how Bazooktail was born.
         </tr>
         <tr>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Luminosity.gif" alt="Luminosity Effect" />
+            <img src="assets/Preview_Luminosity1.gif" alt="Luminosity Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Neon.gif" alt="Saturation Effect" />
+            <img src="assets/Preview_Neon1.gif" alt="Saturation Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Inversion.gif" alt="Inversion Effect" />
+            <img src="assets/Preview_Inversion1.gif" alt="Inversion Effect" />
           </td>
           <td align="center" valign="middle" width="25%">
-            <img src="assets/Preview_Hue.gif" alt="Hue Effect" />
+            <img src="assets/Preview_Hue1.gif" alt="Hue Effect" />
           </td>
         </tr>
       </table>
@@ -75,7 +75,7 @@ This is, in a nutshell, how Bazooktail was born.
         </tr>
         <tr>
           <td align="center" valign="middle" width="30%">
-            <img src="assets/Preview_Glow.gif" alt="Glow Effect" />
+            <img src="assets/Preview_Glow1.gif" alt="Glow Effect" />
           </td>
         </tr>
       </table>
@@ -90,10 +90,10 @@ This is, in a nutshell, how Bazooktail was born.
         </tr>
         <tr>
           <td align="center" valign="middle" width="50%">
-            <img src="assets/Preview_TVNoise.gif" alt="TV Noise Effect" />
+            <img src="assets/Preview_TVNoise1.gif" alt="TV Noise Effect" />
           </td>
           <td align="center" valign="middle" width="50%">
-            <img src="assets/Preview_Glitch.gif" alt="Glitch Effect" />
+            <img src="assets/Preview_Glitch1.gif" alt="Glitch Effect" />
           </td>
         </tr>
       </table>
@@ -106,10 +106,10 @@ This is, in a nutshell, how Bazooktail was born.
         </tr>
         <tr>
           <td align="center" valign="middle" width="50%">
-            <img src="assets/Preview_Rectangle.gif" alt="Rectangle" />
+            <img src="assets/Preview_Rectangle1.gif" alt="Rectangle" />
           </td>
           <td align="center" valign="middle" width="50%">
-            <img src="assets/Preview_Silhouette.gif" alt="Silhouette" />
+            <img src="assets/Preview_Silhouette1.gif" alt="Silhouette" />
           </td>
         </tr>
       </table>
