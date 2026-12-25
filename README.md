@@ -22,10 +22,10 @@ This is, in a nutshell, how Bazooktail was born.
 - **Dynamic Background Mosaics:** Split your screen across active games using layouts such as a **Pie** or a **Donut**, **Parallel Bands** or **Matrix Grid** with customizable polygon containers, area priorities, automatic edge detection, and per-slice configuration.
 - **60-FPS Visual Effects Engine:** All effects applied to your logos are based on a 60-FPS cycle to allow synchronized animation loops.
 - **Featured Effects:**
-  - **Geometry & Motion:** 3 effects affecting the movement of your logos
-    - *Pulse/Scale* : *Throbbing*, *Breathing* and *Heartbeating*
-    - *Oscillation* : Partial *Rotation* with optional full *Spin* physics
-    - *Vibration* : The classic *Jitter* effect
+  - **Geometry & Motion:** 3 effects affecting the movement of your logos.
+    - *Pulse/Scale* : *Throbbing*, *Breathing* and *Heartbeating*.
+    - *Oscillation* : Partial *Rotation* with optional full *Spin* physics.
+    - *Vibration* : The classic *Jitter* effect.
       <table>
         <tr>
           <th align="center">Pulse / Scale</th>
@@ -44,21 +44,22 @@ This is, in a nutshell, how Bazooktail was born.
           </td>
         </tr>
       </table>
-  - **Colorization & Light:** 5 effects affecting the coloring of your logos
-    - *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos
-    - *Glow* : Adds a glowing light around your logos
-  - **Interference & Corruption:** 3 effects affecting the integrity of your logos
-    - *TV Static Noise* : The classic signal loss on your TV from the old days
+  - **Colorization & Light:** 5 effects affecting the coloring of your logos.
+    - *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos.
+    - *Glow* : Adds a glowing light around your logos.
+  - **Interference & Corruption:** 3 effects affecting the integrity of your logos.
+    - *TV Static Noise* : The classic signal loss on your TV from the old days.
     - *Slice Distortion* : Slices of the logo being shifted, usually combined with the chromatic aberration for digital interferences.
-    - *Chromatic Aberration* : available with Red/Cyan, Green/Magenta, Blue/Yellow or RGB Tri-Split coloring
-  - **Extra Effects:** Other special effects which can be added to your logos
-    - *Outer Lining* : Geometric outer frames including Rectangle, Ellipse, Diamond and even the actual silhouette
+    - *Chromatic Aberration* : available with Red/Cyan, Green/Magenta, Blue/Yellow or RGB Tri-Split coloring.
+  - **Extra Effects:** Other special effects which can be added to your logos.
+    - *Outer Lining* : Geometric outer frames including Rectangle, Ellipse, Diamond and even the actual silhouette.
     - *Target Routing Matrix:* Some sort of "Mixer" to apply active effects independently to your *Logo* or the *Contour* or both *Merged* into one.
 - **Full Controller, Keyboard and/or Mouse Navigation:** Navigate with arrow keys, launch with `Enter`, exit with `Esc`, and hot-reload changes on the fly with `F5`.
 
 ### 🛠️ Bazooktailor : The Studio Configurator
 - **Live Positioning Canvas:** Drag, resize, rotate, and frame logos and mosaic slices directly on the preview canvas with mouse & keyboard shortcuts.
-- **Real-Time 60-FPS Effects Previews:** Preview animations on dark/light backgrounds and **export the animation into GIFs files**.
+- **Real-Time 60-FPS Effects Previews:** Preview animations on dark/light backgrounds.
+- **GIF Export:** The logos animations can be exported into a GIF file.
 - **JSON config format:** Each config is saved in the JSON format and can be used as a parameter, allowing multiple files to be saved and used.
 
 ---
@@ -66,19 +67,17 @@ This is, in a nutshell, how Bazooktail was born.
 ## 📦 Installation & Quick Start
 
 1. **How to use it:**
-  Simply download the release and extract it somewhere meaningful; usually inside your game directory.\
+  Simply download the latest release and extract it somewhere meaningful; usually inside your game directory.\
   Make sure the "assets" folder is present as this is where your images are being used from.
 
 ## 💻 Compatibility & Requirements
 
-**Bazooktail** is specifically designed to be lightweight and compatible with **Windows 10/11** (and **Wine** equivalent prefixes).
+**Bazooktail** is specifically designed to be lightweight and compatible with **Windows 10/11** (and **Wine** equivalent prefixes).\
+If you need a Windows 7 compatible version, let me know.
 
 * **Running from Source:**
-  * **Python:** `3.8.10` (last official release supporting Windows 7) up to `3.12+`
-  * **Dependencies:** `Pillow>=9.5.0,<11.0.0` (Tkinter is included with standard Python)
-
-> **Windows 7**
-  * **Standalone Executables :** Download the pre-compiled `Bazooktail.exe` and `Bazooktailor.exe` from the [Releases](../../releases) page — no Python installation required.
+  * **Python:** `3.14`.
+  * **Dependencies:** `Pillow>=9.5.0,<11.0.0` (Tkinter is included with standard Python).
 
 > **Wine** For optimal performance under Wine, set the Wine prefix Windows version to **Windows 10** via `winecfg`.
   * If you're planning on using `Bazooktailor` in Wine, you might want to install the **corefonts** prefix for best experience.
