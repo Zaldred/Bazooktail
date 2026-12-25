@@ -54,16 +54,16 @@ This is, in a nutshell, how Bazooktail was born.
           <th align="center">Hue</th>
         </tr>
         <tr>
-          <td align="center" valign="middle" width="33%">
+          <td align="center" valign="middle" width="25%">
             <img src="assets/Preview_Luminosity.gif" alt="Pulse Effect" />
           </td>
-          <td align="center" valign="middle" width="33%">
+          <td align="center" valign="middle" width="25%">
             <img src="assets/Preview_Greyscale.gif" alt="Rotation Effect" />
           </td>
-          <td align="center" valign="middle" width="33%">
+          <td align="center" valign="middle" width="25%">
             <img src="assets/Preview_Inversion.gif" alt="Vibration Effect" />
           </td>
-          <td align="center" valign="middle" width="33%">
+          <td align="center" valign="middle" width="25%">
             <img src="assets/Preview_Hue.gif" alt="Vibration Effect" />
           </td>
         </tr>
