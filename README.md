@@ -26,6 +26,9 @@ This is, in a nutshell, how Bazooktail was born.
     *Pulse/Scale* : *Throbbing*, *Breathing* and *Heartbeating*
     *Oscillation* : Partial *Rotation* with optional full *Spin* physics
     *Vibration* : The classic *Jitter* effect
+    | Pulse | Oscillation | Vibration |
+    | :--- | :--- | :--- |
+    | ![Launcher Preview](assets/Preview_Pulse.gif) | ![Launcher Preview](assets/Preview_Rotation.gif) | ![Launcher Preview](assets/Preview_Vibration.gif) |
   - **Colorization & Light:** 5 effects affecting the coloring of your logos
     *Brightness/Darkness*, *Saturation/Greyscale*, *Inversion/Solarize* and *Hue* change the actual colors of your logos
     *Glow* : Adds a glowing light around your logos
