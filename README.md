@@ -74,7 +74,7 @@ This is, in a nutshell, how Bazooktail was born.
           <th align="center">Glow (Single or Double)</th>
         </tr>
         <tr>
-          <td align="center" valign="middle" width="50%">
+          <td align="center" valign="middle" width="30%">
             <img src="assets/Preview_Glow.gif" alt="Glow Effect" />
           </td>
         </tr>
