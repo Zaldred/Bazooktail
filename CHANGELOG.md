@@ -1,6 +1,18 @@
 # Change Log
-## v1.0.0
-### Official release on GitHub.
+## v1.0.1 (26/12/2026)
+### Bugs discovered too late.
+- BUG FIXES
+	- Fixed a visual bug where the pre-rendered preview did not apply upon logo path change.
+	- Fixed a visual bug where the scaling and rotation axis were not centered.
+	- Fixed a visual bug where the Slice count wasn't applied properly.
+	- Fixed a detection bug when buttons are overlapping.
+- OPTIONS
+	- Reorganized the Global Behaviour Tab.
+- UPDATE
+	- Updated the Launcher accordingly.
+
+## v1.0.0 (24/12/2026)
+### Official release on GitHub as "Bazooktail".
 - FEATURES
 	- Added a Target Mixer to choose what will get the effects.
 	- Added an feature to position, resize and rotate the logos in the Global Preview.
@@ -25,7 +37,8 @@
 - UPDATE
 	- Updated the Launcher accordingly.
 
-## v0.1.4
+## v0.1.4 (17/09/2026)
+### The "Bazooktail" & "Bazooktailor" names have been chosen.
 - FEATURES
  	- Added a feature to add a customizable loading bar.
  	- Added a loading bar during config file loading.
@@ -51,7 +64,8 @@
 - UPDATE
 	- Updated the Launcher accordingly.
 
-## v0.1.3
+## v0.1.3 (06/09/2026)
+### Starting to look for a good name.
 - EFFECTS
 	- Replaced the static Scale effect with an animated Pulse effect.
 - BUG FIXES
@@ -59,27 +73,24 @@
 - UPDATE
 	- Updated the Launcher accordingly.
 
-## v0.1.2
-### Birth of the Configurator
+## v0.1.2 (04/09/2026)
+### Birth of the Configurator.
 - FEATURES
 	- Added keyboard and controller navigation in the Launcher.
 	- Added a separate Configuration Interface.
-- EFFECTS
-	- Fixed hover effect persistence when using multiple navigation methods.
 - BUG FIXES
 	- Fixed a bug when rgb values are missing.
 	- Fixed a bug when config parameters have leading spaces.
+  - Fixed hover effect persistence when using multiple navigation methods.
 
-## v0.1.1
+## v0.1.1 (03/09/2026)
+### First steps into animated effects.
 - FEATURES
 	- Changed to pre-rendered animations for smoother transitions and effects.
-
-## v0.1.0
-### First steps into animated effects.
 - EFFECTS
 	- Added Animated Rotation, Glow, Glitch, TV Static and Vibration effects.
 
-## v0.0.9
+## v0.1.0 (02/09/2026)
 ### First usable Proof of Concept alpha version.
 - CONCEPT
    - Proof of Concept with fixed Scaling, Rotation and Brightness effects using the INI format.
