@@ -20,7 +20,7 @@ except ImportError:
 
 # Application metadata synchronized with Launcher core architecture
 APP_NAME = "Bazooktailor"
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 BASE_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
 
 
@@ -316,7 +316,6 @@ def generate_fast_tv_static(img_pil, density=0.5, opacity=180, color=(255, 255, 
 
     return Image.alpha_composite(img_pil, static_overlay)
 
-
 def apply_slice_distortion(img_pil, intensity=12, slice_count=8, angle=0.0, mode=1, seed=None, seed_next=None, lerp_t=0.0):
     """
     ===========================================================================
@@ -354,6 +353,14 @@ def apply_slice_distortion(img_pil, intensity=12, slice_count=8, angle=0.0, mode
     # Create a pristine transparent canvas to assemble the clean pieces
     result_local = Image.new("RGBA", (w_local, h_local), (0, 0, 0, 0))
 
+    # Detect tight opaque logo bounds so slices cut directly across the visible logo (ignoring transparent padding)
+    opaque_bbox = img_rotated.split()[3].getbbox()
+    if opaque_bbox is None:
+        return img_pil
+    bx0, by0, bx1, by1 = opaque_bbox
+    active_w = max(1, bx1 - bx0)
+    active_h = max(1, by1 - by0)
+
     # Determine axis dominance probability for 1D vs 2D modes
     if mode in (3, 4):
         primary_axis_chance = 0.75 if slice_count > 0 else 0.25
@@ -367,7 +374,6 @@ def apply_slice_distortion(img_pil, intensity=12, slice_count=8, angle=0.0, mode
         val_curr = rng.randint(-abs_intensity, abs_intensity)
         if is_smooth and rng_next is not None:
             val_next = rng_next.randint(-abs_intensity, abs_intensity)
-            # Cosine easing interpolation for fluid back-and-forth deceleration
             smooth_t = (1.0 - math.cos(lerp_t * math.pi)) / 2.0
             return int(round(val_curr + (val_next - val_curr) * smooth_t))
         return val_curr
@@ -375,28 +381,22 @@ def apply_slice_distortion(img_pil, intensity=12, slice_count=8, angle=0.0, mode
     # 3. THE CUTS
     if is_primary_axis:
         # --- PRINCIPAL AXIS (HORIZONTAL CUTS -> X DISPLACEMENT) ---
-        slice_h = h_local // total_pieces
+        slice_h = max(1, active_h // total_pieces)
         for idx in range(total_pieces):
-            y_start = idx * slice_h
-            y_end = h_local if idx == total_pieces - 1 else y_start + slice_h
-            
+            y_start = by0 + (idx * slice_h)
+            y_end = by1 if idx == total_pieces - 1 else min(by1, y_start + slice_h)
             if y_end > y_start:
-                box = (0, y_start, w_local, y_end)
-                part = img_rotated.crop(box)
-                offset_x = get_slice_offset()
-                result_local.paste(part, (offset_x, y_start), part)
+                part = img_rotated.crop((0, y_start, w_local, y_end))
+                result_local.paste(part, (get_slice_offset(), y_start), part)
     else:
         # --- PERPENDICULAR AXIS (VERTICAL CUTS -> Y DISPLACEMENT) ---
-        slice_w = w_local // total_pieces
+        slice_w = max(1, active_w // total_pieces)
         for idx in range(total_pieces):
-            x_start = idx * slice_w
-            x_end = w_local if idx == total_pieces - 1 else x_start + slice_w
-            
+            x_start = bx0 + (idx * slice_w)
+            x_end = bx1 if idx == total_pieces - 1 else min(bx1, x_start + slice_w)
             if x_end > x_start:
-                box = (x_start, 0, x_end, h_local)
-                part = img_rotated.crop(box)
-                offset_y = get_slice_offset()
-                result_local.paste(part, (x_start, offset_y), part)
+                part = img_rotated.crop((x_start, 0, x_end, h_local))
+                result_local.paste(part, (x_start, get_slice_offset()), part)
 
     # 4. RESTORE BALANCE: ROTATE BACK BY +ANGLE
     if angle != 0.0:
@@ -621,18 +621,42 @@ def render_matrix_routed_frame(
     if base_logo_angle != 0.0:
         rest_logo = rest_logo.rotate(-base_logo_angle, resample=Image.Resampling.BICUBIC, expand=True)
 
+    # Helper to check if an effect dictionary is actually enabled (mode > 0)
+    def is_fx_on(opts_dict):
+        return isinstance(opts_dict, dict) and int(float(opts_dict.get("mode", 0))) > 0
+    
     l_mode = int(float(line_opts.get("mode", 0))) if isinstance(line_opts, dict) else 0
 
-    # Fast path when Contour Line is disabled: everything applies directly to Logo
+    # Fast path when Contour Line is disabled: everything applies directly to Logo on a constant-size canvas
+    l_mode = int(float(line_opts.get("mode", 0))) if isinstance(line_opts, dict) else 0
+
+    def is_fx_on(opts_dict):
+        return isinstance(opts_dict, dict) and int(float(opts_dict.get("mode", 0))) > 0
+
+    # Fast path when Contour Line is disabled: everything applies directly to Logo on a constant-size canvas
     if l_mode <= 0:
         sc = calculate_pulse_scale(pulse_opts, frame_idx=frame_idx, total_frames=total_frames)
         ang = override_rot_angle if override_rot_angle is not None else calculate_rotation_angle(rot_opts, frame_idx=frame_idx, total_frames=total_frames)
         kin_logo = rest_logo.resize((max(1, int(round(rest_logo.width * sc))), max(1, int(round(rest_logo.height * sc)))), Image.Resampling.LANCZOS)
         if ang != 0.0:
             kin_logo = kin_logo.rotate(-ang, resample=Image.Resampling.BICUBIC, expand=True)
+
+        # Compute constant even host canvas size across all frames to eliminate ±1px centering jitter
+        max_p_scale = max(1.0, float(pulse_opts.get("factor", 1.0)) if is_fx_on(pulse_opts) else 1.0)
+        max_diag = int(math.ceil(math.hypot(rest_logo.width, rest_logo.height) * max_p_scale))
+        pad = 120
+        canvas_w = max_diag + pad * 2
+        canvas_h = max_diag + pad * 2
+        if canvas_w % 2 != 0:
+            canvas_w += 1
+        if canvas_h % 2 != 0:
+            canvas_h += 1
+
+        padded = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
+        padded.paste(kin_logo, ((canvas_w - kin_logo.width) // 2, (canvas_h - kin_logo.height) // 2), kin_logo)
         return apply_combined_effects(
-            img_pil=kin_logo, brightness_opts=brightness_opts, glow_opts=glow_opts,
-            static_opts=static_opts, slice_opts=slice_opts, max_padding=120,
+            img_pil=padded, brightness_opts=brightness_opts, glow_opts=glow_opts,
+            static_opts=static_opts, slice_opts=slice_opts, max_padding=0,
             line_opts={"mode": 0}, frame_idx=frame_idx, vibe_opts=vibe_opts, total_frames=total_frames,
             saturation_opts=saturation_opts, inversion_opts=inversion_opts, hue_opts=hue_opts,
             chromatic_opts=chromatic_opts
@@ -718,11 +742,6 @@ def render_matrix_routed_frame(
             if t_code & 2:
                 c_line = fn_apply(c_line)
 
-    # Step B: Route Colorization Atoms
-    # Helper to check if an effect dictionary is actually enabled (mode > 0)
-    def is_fx_on(opts_dict):
-        return isinstance(opts_dict, dict) and int(float(opts_dict.get("mode", 0))) > 0
-
     # Step B: Route Colorization Atoms (only when each effect is actually active)
     if is_fx_on(inversion_opts):
         route_filter(get_t("inverse"), lambda im: render_inversion_layer(im, inversion_opts, frame_idx, total_frames=total_frames))
@@ -749,7 +768,7 @@ def render_matrix_routed_frame(
     return Image.alpha_composite(c_line, c_logo)
 
 def apply_combined_effects(
-    img_pil, brightness_opts, glow_opts, static_opts, slice_opts, max_padding, line_opts=None, frame_idx=0, vibe_opts=None, total_frames=30, saturation_opts=None, inversion_opts=None, hue_opts=None, chromatic_opts=None
+    img_pil, brightness_opts, glow_opts, static_opts, slice_opts, max_padding=0, line_opts=None, frame_idx=0, vibe_opts=None, total_frames=30, saturation_opts=None, inversion_opts=None, hue_opts=None, chromatic_opts=None
 ):
     # [GUARD]: Abort immediately if input image texture is missing
     if img_pil is None:
@@ -3741,7 +3760,7 @@ class ConfiguratorApp:
         "virtual_width": {"scope": "SETTINGS", "type": "num_slider", "default": "1920", "min": 640, "max": 3840, "path": ["virtual_width"]},
         "virtual_height": {"scope": "SETTINGS", "type": "num_slider", "default": "1080", "min": 480, "max": 2160, "path": ["virtual_height"]},
         "launcher_name": {"scope": "SETTINGS", "type": "text", "default": "Bazooktail", "path": ["launcher_name"]},
-        "launcher_version": {"scope": "SETTINGS", "type": "text", "default": "v1.0.0", "path": ["launcher_version"]},
+        "launcher_version": {"scope": "SETTINGS", "type": "text", "default": "v1.0.1", "path": ["launcher_version"]},
         "hide_mouse": {"scope": "SETTINGS", "type": "bool", "default": "0", "min": 0, "max": 1, "path": ["hide_mouse"]},
         "close_on_launch": {"scope": "SETTINGS", "type": "bool", "default": "0", "min": 0, "max": 1, "path": ["close_on_launch"]},
         "enable_refresh": {"scope": "SETTINGS", "type": "bool", "default": "1", "min": 0, "max": 1, "path": ["enable_refresh"]},
@@ -4225,14 +4244,14 @@ class ConfiguratorApp:
         lbl_ln.grid(row=row, column=0, sticky="w", pady=2)
         ent_ln = ttk.Entry(frame_system, textvariable=self.settings_vars["launcher_name"], width=20)
         ent_ln.grid(row=row, column=2, sticky="ew", pady=2)
-        ToolTip(lbl_ln, "Displays a customized launcher name in the window title.")
+        ToolTip(lbl_ln, "Displays a customized launcher name in the window title.\nThis a fake one to match with whatever the purpose is.")
         row += 1
 
         lbl_lv = ttk.Label(frame_system, text="Version Tracker:", width=LABEL_WIDTH, anchor="w")
         lbl_lv.grid(row=row, column=0, sticky="w", pady=2)
         ent_lv = ttk.Entry(frame_system, textvariable=self.settings_vars["launcher_version"], width=20)
         ent_lv.grid(row=row, column=2, sticky="ew", pady=2)
-        ToolTip(lbl_lv, "Displays a customized launcher version in the window title.")
+        ToolTip(lbl_lv, "Displays a customized launcher version in the window title.\nThis is also a fake version.\nIt might help you keep track.")
         row += 1
 
         lbl_hm = ttk.Label(frame_system, text="Hide Mouse Cursor:", width=LABEL_WIDTH, anchor="w")
@@ -4267,7 +4286,7 @@ class ConfiguratorApp:
         cb_db.grid(row=row, column=1, sticky="w", pady=2)
         ctrl_db = NumericSliderControl(frame_system, variable=self.settings_vars["debug_mode"], min_val=0, max_val=1, step=1, shift_step=1)
         ctrl_db.grid(row=row, column=2, sticky="ew", pady=2)
-        ToolTip(lbl_db, "Enables simple logging.\nGenerates a raw 'launcher_debug.log' file on startup.\n[0: Disabled, 1: Enabled]")
+        ToolTip(lbl_db, "Enables simple logging.\nGenerates a raw 'launcher_debug.log' file on startup. It's still WIP though.\n[0: Disabled, 1: Enabled]")
         row += 1
 
         # --- CONTAINER FRAME: DIAGNOSTICS & LOGGING ERRORS OPTIONS ---
@@ -4286,7 +4305,7 @@ class ConfiguratorApp:
         
         lbl_es = ttk.Label(frame_error, text="Error Text Size:", width=LABEL_WIDTH, anchor="w")
         lbl_es.grid(row=row, column=0, sticky="w", pady=2)
-        ToolTip(lbl_es, "Allows to change the text size. Nothing special.")
+        ToolTip(lbl_es, "Allows to change the text size of the error. Nothing special.")
         ctrl_es = NumericSliderControl(frame_error, variable=self.settings_vars["error_size"], min_val=8, max_val=48, step=1, shift_step=2)
         ctrl_es.grid(row=row, column=2, sticky="ew", pady=2)
         row += 1
@@ -4319,7 +4338,7 @@ class ConfiguratorApp:
         ent_rgb.pack(side="left")
         self.bg_color_swatch = tk.Button(rgb_frame, width=3, bg="#000000", command=lambda: self.pick_color(self.settings_vars["bg_color_rgb"], self.bg_color_swatch))
         self.bg_color_swatch.pack(side="left", padx=(5, 0))
-        ToolTip(lbl_rgb, "The default background color.\n[Values: 0-255 per channel]")
+        ToolTip(lbl_rgb, "Default/fallback background color.\nUsed when the default background image is missing.\n[Values: 0-255 per channel]")
         self.settings_vars["bg_color_rgb"].trace_add("write", lambda *args: self.update_swatch(self.settings_vars["bg_color_rgb"].get(), self.bg_color_swatch))
         row += 1
 
@@ -4364,7 +4383,7 @@ class ConfiguratorApp:
         cb_bkar.grid(row=row, column=1, sticky="w", pady=2)
         ctrl_bkar = NumericSliderControl(frame_bg, variable=self.settings_vars["bg_keep_aspect_ratio"], min_val=0, max_val=1, step=1, shift_step=1)
         ctrl_bkar.grid(row=row, column=2, sticky="ew", pady=2)
-        ToolTip(lbl_bkar, "Allows to keep the original aspect ratio of the background.\nDisabling it will stretch the background to fit the screen.\n[0: Disabled, 1: Enabled]")
+        ToolTip(lbl_bkar, "Allows to keep the original aspect ratio of the background.\nDisabling it will stretch the image to fit the screen.\n[0: Disabled, 1: Enabled]")
 
         # --- CONTAINER FRAME: BACKGROUND MOSAIC SETTINGS ---
         frame_mosaic = ttk.LabelFrame(self.global_sub_tab_visual, text="Background Mosaic Settings", padding=8)
@@ -4376,7 +4395,7 @@ class ConfiguratorApp:
         mosaic_modes_labels = ["0 - Disabled", "1 - Pie (Circular)", "2 - Donut (Hub)", "3 - Bands (Parallel)", "4 - Grid (Matrix)"]
         cb_mmode = ttk.Combobox(frame_mosaic, values=mosaic_modes_labels, state="readonly", width=18)
         cb_mmode.grid(row=row, column=2, sticky="ew", pady=2)
-        ToolTip(lbl_mmode, "Splits screen into portions based on active buttons:\n0: Off | 1: Pie | 2: Donut | 3: Bands | 4: Grid")
+        ToolTip(lbl_mmode, "Splits screen into portions based on active buttons:\n[0: Off | 1: Pie | 2: Donut | 3: Bands | 4: Grid]")
         row += 1
 
         lbl_mox = ttk.Label(frame_mosaic, text="Anchor Origin X:", width=LABEL_WIDTH, anchor="w")
@@ -4397,7 +4416,7 @@ class ConfiguratorApp:
         lbl_mfeath.grid(row=row, column=0, sticky="w", pady=2)
         ctrl_mfeath = NumericSliderControl(frame_mosaic, variable=self.settings_vars["bg_mosaic_feather"], min_val=-250, max_val=250, step=1, shift_step=5)
         ctrl_mfeath.grid(row=row, column=2, sticky="ew", pady=2)
-        ToolTip(lbl_mfeath, "Blends the borders where mosaic images meet.\nFeel free to use an AI to generate an image with the same result.\n[0: Sharp edge | (+): Smooth Gaussian | (-): Linear Box blend]")
+        ToolTip(lbl_mfeath, "Blends the borders where mosaic images meet.\nThis avoids bothering an AI to generate a similar image.\n[0: Sharp edge | (+): Smooth Gaussian | (-): Linear Box blend]")
 
         # Sync combobox index with settings_vars["bg_mosaic_mode"]
         def on_mosaic_mode_select(event):
@@ -4850,17 +4869,21 @@ class ConfiguratorApp:
     def build_grouped_form(self):
         """Dispatches all colorization and kinetic slider blocks across 4 synchronized homogenous columns layout grids."""
         
-        # =====================================================================
-        # 1. SUB-TAB: GLOBAL BEHAVIOUR (Restful Identity & Layout Dimensions)
-        # =====================================================================
-        # Global behaviour uses a traditional packed 3-column architecture layout sheet
-        beh_c1 = ttk.Frame(self.sub_tab_behaviour)
-        beh_c1.pack(side="left", fill="both", expand=True, padx=4)
-        beh_c2 = ttk.Frame(self.sub_tab_behaviour)
-        beh_c2.pack(side="left", fill="both", expand=True, padx=4)
-        beh_c3 = ttk.Frame(self.sub_tab_behaviour)
-        beh_c3.pack(side="left", fill="both", expand=True, padx=4)
+        # ===============================================================================
+        # 1. SUB-TAB: GLOBAL BEHAVIOUR (Identity - Dimensions & Layout - Mosaic Settings)
+        # ===============================================================================
+        self.sub_tab_behaviour.grid_columnconfigure(0, weight=1, uniform="beh_cols")
+        self.sub_tab_behaviour.grid_columnconfigure(1, weight=1, uniform="beh_cols")
+        self.sub_tab_behaviour.grid_columnconfigure(2, weight=1, uniform="beh_cols")
 
+        beh_c1 = ttk.Frame(self.sub_tab_behaviour)
+        beh_c1.grid(row=0, column=0, sticky="nsew", padx=4)
+        beh_c2 = ttk.Frame(self.sub_tab_behaviour)
+        beh_c2.grid(row=0, column=1, sticky="nsew", padx=4)
+        beh_c3 = ttk.Frame(self.sub_tab_behaviour)
+        beh_c3.grid(row=0, column=2, sticky="nsew", padx=4)
+
+        # --- COLUMN 1: IDENTITY, PROCESS & ASSETS ---
         f_id = ttk.LabelFrame(beh_c1, text="Identity & Process", padding=4)
         f_id.pack(fill="x", side="top", pady=2)
         
@@ -4884,26 +4907,27 @@ class ConfiguratorApp:
         self.btn_row_widgets["name"][-1].bind("<FocusOut>", lambda e: self.update_listbox_row_name())
         self.btn_row_widgets["name"][-1].bind("<Return>", lambda e: self.update_listbox_row_name())
         
-        self.add_field(f_id, "exe_path", "Exec / Action:", "combobox", "Path to game executable, or system actions keywords (quit, exit, bye, leave).")
-        self.add_field(f_id, "exe_args", "Arguments:", "text", "Command line arguments passed to the application process.")
+        self.add_field(f_id, "exe_path", "Exec / Action:", "combobox", "Path to game executable, or system action keyword (quit, exit, bye, leave).")
+        self.add_field(f_id, "exe_args", "Arguments:", "text", "Command line arguments passed to the application's executable.")
+        self.add_field(f_id, "logo_path", "Logo Image:", "file", "Logo image path.")
+        self.add_field(f_id, "bg_hover", "Hover BG Image:", "file", "Background image path.")
+        self.add_field(f_id, "hide_button", "Hide Button:", "bool", "Hides the logo, but why do that ?")
 
+        # --- COLUMN 2: DIMENSIONS & LAYOUT ---
         f_pos = ttk.LabelFrame(beh_c2, text="Dimensions & Layout", padding=4)
         f_pos.pack(fill="x", side="top", pady=2)
         self.add_field(f_pos, "logo_x", "Logo X:", "num_slider", "Horizontal position based on top-left pixel.", min_val=0, max_val=4000)
         self.add_field(f_pos, "logo_y", "Logo Y:", "num_slider", "Vertical position based on top-left pixel.", min_val=0, max_val=4000)
-        self.add_field(f_pos, "logo_width", "Logo Width:", "num_slider", "Width of the logo in pixels.", min_val=1, max_val=2000)
-        self.add_field(f_pos, "logo_height", "Logo Height:", "num_slider", "Height of the logo in pixels.", min_val=1, max_val=2000)
+        self.add_field(f_pos, "logo_width", "Logo Width:", "num_slider", "Width of the logo in pixels.\nIf Auto Resize is enabled, the width is automatically calculated.", min_val=1, max_val=2000)
+        self.add_field(f_pos, "logo_height", "Logo Height:", "num_slider", "Height of the logo in pixels.\nIf Auto Resize is enabled, the width is automatically calculated.", min_val=1, max_val=2000)
         self.add_field(f_pos, "logo_angle", "Initial Angle:", "num_slider", "Initial angle of the logo (-360° to 360°).", min_val=-360.0, max_val=360.0, step=1.0, shift_step=15.0, is_float=True)
-        self.add_field(f_pos, "logo_keep_aspect_ratio", "Keep Aspect Ratio:", "bool", "Preserve aspect ratio when resizing.")
-        self.add_field(f_pos, "auto_resize", "Auto Resize:", "bool", "Scales dimensions automatically to match active screen.")
+        self.add_field(f_pos, "logo_keep_aspect_ratio", "Keep Aspect Ratio:", "bool", "Preserve original aspect ratio when resizing.")
+        self.add_field(f_pos, "auto_resize", "Auto Resize:", "bool", "Scales dimensions automatically to match active screen.\nIf enabled, only the height needs to be set up.")
 
-        f_assets = ttk.LabelFrame(beh_c3, text="Assets", padding=4)
-        f_assets.pack(fill="x", side="top", pady=2)
-        self.add_field(f_assets, "logo_path", "Logo Image:", "file", "Logo image path relative to launcher's workspace.")
-        self.add_field(f_assets, "bg_hover", "Hover BG Image:", "file", "Background wallpaper relative path to launcher's workspace.")
-        self.add_field(f_assets, "hide_button", "Hide Button:", "bool", "Hides the logo profile inside active layout.")
-
-        self.add_field(f_assets, "in_mosaic", "Include in Mosaic:", "bool", "Includes this button's Hover BG inside the global mosaic layout.")
+        # --- COLUMN 3: MOSAIC SETTINGS ---
+        f_mosaic_btn = ttk.LabelFrame(beh_c3, text="Mosaic Settings", padding=4)
+        f_mosaic_btn.pack(fill="x", side="top", pady=2)
+        self.add_field(f_mosaic_btn, "in_mosaic", "Include in Mosaic:", "bool", "Includes this button in the global mosaic layout.\nThis options does not hide the logo but it will be ignored for the mosaic layout.")
         
         # Place Area Weight slider inline to the right of Include in Mosaic
         w_var = tk.StringVar(value="1.00")
@@ -4912,17 +4936,17 @@ class ConfiguratorApp:
         lbl_w.pack(side="left", padx=(6, 2))
         ctrl_w = NumericSliderControl(self.btn_row_frames["in_mosaic"], variable=w_var, min_val=0.10, max_val=5.00, step=0.10, shift_step=0.50, is_float=True)
         ctrl_w.pack(side="left", fill="x", expand=True)
-        ToolTip(lbl_w, "Relative surface area weight inside the mosaic (e.g. 1.0 vs 2.0 doubles this slice's share).")
+        ToolTip(lbl_w, "Relative area weight inside the mosaic.\nE.g.: 2.0 doubles the slice's share vs. a 1.0.")
 
         self.btn_vars["mosaic_weight"] = w_var
         self.btn_row_widgets["mosaic_weight"] = [lbl_w, ctrl_w]
-        self.add_field(f_assets, "mosaic_offset_x", "Mosaic Crop X (px):", "num_slider", "Horizontal position inside the mosaic slice.", min_val=-1000, max_val=1000)
-        self.add_field(f_assets, "mosaic_offset_y", "Mosaic Crop Y (px):", "num_slider", "Vertical position inside the mosaic slice.", min_val=-1000, max_val=1000)
-        self.add_field(f_assets, "mosaic_zoom", "Mosaic Zoom:", "num_slider", "Zoom scale factor inside the mosaic slice (1.00 = 100%).", min_val=0.10, max_val=3.00, step=0.05, shift_step=0.25, is_float=True)
-        self.add_field(f_assets, "mosaic_rotation", "Mosaic Angle (°):", "num_slider", "Rotation angle of the background image inside its mosaic slice (-360° to 360°).", min_val=-360.0, max_val=360.0, step=1.0, shift_step=15.0, is_float=True)
+        self.add_field(f_mosaic_btn, "mosaic_offset_x", "Mosaic Crop X (px):", "num_slider", "Horizontal position offset inside its mosaic slice.", min_val=-1000, max_val=1000)
+        self.add_field(f_mosaic_btn, "mosaic_offset_y", "Mosaic Crop Y (px):", "num_slider", "Vertical position offset inside its mosaic slice.", min_val=-1000, max_val=1000)
+        self.add_field(f_mosaic_btn, "mosaic_zoom", "Mosaic Zoom:", "num_slider", "Zoom factor inside the mosaic slice (1.00 = 100%).", min_val=0.10, max_val=3.00, step=0.05, shift_step=0.25, is_float=True)
+        self.add_field(f_mosaic_btn, "mosaic_rotation", "Mosaic Angle (°):", "num_slider", "Rotates the background image inside its mosaic slice (-360° to 360°).\nThis helps when fitting an image into a mosaic layout.", min_val=-360.0, max_val=360.0, step=1.0, shift_step=15.0, is_float=True)
         
         # =====================================================================
-        # HOMOGENOUS 4-COLUMN SYMMETRIC GRIDS INITIALIZATION (SHADERS TABS)
+        # EFFECT TABS
         # =====================================================================
         # Build double-scroll containers anchors for the 4 shader tabs sheets
         grid_geo = self._create_scrollable_tab_frame(self.sub_tab_geometry)
@@ -4939,7 +4963,7 @@ class ConfiguratorApp:
         anim_modes_labels = ["0 - Disabled", "1 - Static Shift", "2 - Train Loop", "3 - Scan Wave", "4 - Overflow"]
 
         # =====================================================================
-        # 2. SUB-TAB: GEOMETRY & LAYOUT (Kinetic Matrix Grids)
+        # 2. SUB-TAB: GEOMETRY & LAYOUT
         # =====================================================================
         # Column 0: Vibration Jitter
         f_vibe = ttk.LabelFrame(grid_geo, text="Vibration & Jitter Effect", padding=4)
@@ -4965,7 +4989,7 @@ class ConfiguratorApp:
         self.add_field(f_rot, "rotation_speed", "Speed:", "num_slider", "Rotation time multiplier.\n[Higher = Faster]", min_val=0.1, max_val=10.0, step=0.01, shift_step=0.1, is_float=True)
         self.add_field(f_rot, "rotation_frequency", "Frequency:", "num_slider", "Balancement frequency.\n[0.0 for unidirectional spin]", min_val=0.0, max_val=10.0, step=0.01, shift_step=0.1, is_float=True)
 
-        # Column 3: Reserved (1/3 slots available) - Emplacement libre Miroir 3D / Skew
+        # Column 3: Reserved (1/3 slots available) - 3D Mirror / Skew / Shift /
 
         # =====================================================================
         # 3. SUB-TAB: COLORIZATION & LIGHT (The 4 Atoms Multi-Grids)
@@ -5360,6 +5384,11 @@ class ConfiguratorApp:
 
             if key == "logo_path":
                 var.trace_add("write", lambda *args: self.update_image_preview(var.get(), self.logo_preview_lbl, "logo"))
+                #def _on_logo_path_write(*args):
+                #    if hasattr(self, "_mini_logo_photos_cache") and self.current_selected_section in self._mini_logo_photos_cache:
+                #        del self._mini_logo_photos_cache[self.current_selected_section]
+                #    self.update_image_preview(var.get(), self.logo_preview_lbl, "logo")
+                #var.trace_add("write", _on_logo_path_write)
             elif key == "bg_hover":
                 var.trace_add("write", lambda *args: self.update_image_preview(var.get(), self.bg_hover_preview_lbl, "bg_hover"))
 
@@ -8031,7 +8060,7 @@ class ConfiguratorApp:
         """Centralized matrix that safely re-arms animation hooks."""
         # FULLY ALIGNED AGAINST MULTI-ATOM COLORIZATION NOMENCLATURE---
         target_live_keys = [
-            "logo_angle",
+            "logo_path", "logo_angle",
             "hover_pulse", "pulse_factor", "pulse_speed", "pulse_frequency",
             "hover_rotation", "rotation_angle", "rotation_speed", "rotation_frequency",
             "hover_slice", "slice_intensity", "slice_count", "slice_speed", "slice_angle",
@@ -8155,6 +8184,19 @@ class ConfiguratorApp:
             if not raw_rgba_frames:
                 return
 
+            # Center every frame onto a uniform master canvas so Pulse & Rotation pivot strictly around center
+            max_fw = max(fr.width for fr in raw_rgba_frames)
+            max_fh = max(fr.height for fr in raw_rgba_frames)
+            centered_frames = []
+            for fr in raw_rgba_frames:
+                if fr.width == max_fw and fr.height == max_fh:
+                    centered_frames.append(fr)
+                else:
+                    master_c = Image.new("RGBA", (max_fw, max_fh), (0, 0, 0, 0))
+                    master_c.paste(fr, ((max_fw - fr.width) // 2, (max_fh - fr.height) // 2), fr)
+                    centered_frames.append(master_c)
+            raw_rgba_frames = centered_frames
+
             # Tight-crop all frames using the union bounding box across the whole animation
             union_bbox = None
             for fr in raw_rgba_frames:
@@ -8174,7 +8216,11 @@ class ConfiguratorApp:
             for fr in raw_rgba_frames:
                 cropped = fr.crop(union_bbox) if union_bbox else fr
                 if keep_transparent:
-                    # Quantize each frame individually to preserve exact colors (e.g. pure blue)
+                    # Anchor 4 corner pixels with background color so web browsers/GitHub never top-left trim frames
+                    cw, ch = cropped.size
+                    if cw > 2 and ch > 2:
+                        for cx_p, cy_p in ((0, 0), (cw - 1, 0), (0, ch - 1), (cw - 1, ch - 1)):
+                            cropped.putpixel((cx_p, cy_p), bg_rgb + (255,))
                     alpha = cropped.split()[3]
                     rgb_quant = cropped.convert("RGB").quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
                     mask_trans = alpha.point(lambda p: 255 if p < 48 else 0)

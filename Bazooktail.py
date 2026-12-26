@@ -16,7 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOp
 
 # Application metadata synchronized with Configurator
 APP_NAME = "Bazooktail"
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 
 
 # ==========================================
@@ -568,7 +568,7 @@ def render_color_atom_layer(img_pil, opts, atom_type, frame_idx=0, total_frames=
 # Spatial, Optical & Kinetic Effects Engines
 # ==========================================
 def render_slice_layer(img_pil, slice_opts, frame_idx=0):
-    """Slices the layer into 1D or 2D displaced segments along the target angle."""
+    """Slices the layer into 1D or 2D displaced segments along the target angle across opaque logo bounds."""
     # Abort if source image or options are invalid
     if img_pil is None or not isinstance(slice_opts, dict):
         return img_pil
@@ -605,8 +605,17 @@ def render_slice_layer(img_pil, slice_opts, frame_idx=0):
     # Rotate temporarily by -angle to align cuts horizontally/vertically
     img_rotated = img_pil.rotate(-angle, resample=Image.Resampling.BICUBIC, expand=True) if angle != 0.0 else img_pil.copy()
     w_local, h_local = img_rotated.size
-    total_pieces = abs(slice_count) + 1
+    abs_cuts = abs(slice_count)
+    total_pieces = abs_cuts + 1
     result_local = Image.new("RGBA", (w_local, h_local), (0, 0, 0, 0))
+
+    # Detect tight opaque logo bounds so slices cut directly across the visible logo (ignoring transparent padding)
+    opaque_bbox = img_rotated.split()[3].getbbox()
+    if opaque_bbox is None:
+        return img_pil
+    bx0, by0, bx1, by1 = opaque_bbox
+    active_w = max(1, bx1 - bx0)
+    active_h = max(1, by1 - by0)
 
     primary_chance = (0.75 if slice_count > 0 else 0.25) if s_mode in (3, 4) else 1.00
     is_primary_axis = rng.random() < primary_chance
@@ -620,20 +629,20 @@ def render_slice_layer(img_pil, slice_opts, frame_idx=0):
             return int(round(val_curr + (val_next - val_curr) * smooth_t))
         return val_curr
 
-    # Slice along horizontal or vertical axis
+    # Slice along horizontal or vertical axis across the opaque logo bounds
     if is_primary_axis:
-        slice_h = h_local // total_pieces
+        slice_h = max(1, active_h // total_pieces)
         for idx in range(total_pieces):
-            y0 = idx * slice_h
-            y1 = h_local if idx == total_pieces - 1 else y0 + slice_h
+            y0 = by0 + (idx * slice_h)
+            y1 = by1 if idx == total_pieces - 1 else min(by1, y0 + slice_h)
             if y1 > y0:
                 part = img_rotated.crop((0, y0, w_local, y1))
                 result_local.paste(part, (get_slice_offset(), y0), part)
     else:
-        slice_w = w_local // total_pieces
+        slice_w = max(1, active_w // total_pieces)
         for idx in range(total_pieces):
-            x0 = idx * slice_w
-            x1 = w_local if idx == total_pieces - 1 else x0 + slice_w
+            x0 = bx0 + (idx * slice_w)
+            x1 = bx1 if idx == total_pieces - 1 else min(bx1, x0 + slice_w)
             if x1 > x0:
                 part = img_rotated.crop((x0, 0, x1, h_local))
                 result_local.paste(part, (x0, get_slice_offset()), part)
@@ -962,17 +971,24 @@ def render_matrix_routed_frame(
         out = apply_spatial_vibe_layer(out, vibe_opts, frame_idx)
         return out
 
-    # Fast path when Contour Line is disabled: apply all effects directly to Logo
+    # Fast path when Contour Line is disabled: everything applies directly to Logo on a constant-size canvas
     if l_mode <= 0:
         sc = calculate_pulse_scale(pulse_opts, frame_idx, total_frames)
         ang = override_rot_angle if override_rot_angle is not None else calculate_rotation_angle(rot_opts, frame_idx, total_frames)
         kin_logo = rest_logo.resize((max(1, int(round(rest_logo.width * sc))), max(1, int(round(rest_logo.height * sc)))), Image.Resampling.LANCZOS)
         if ang != 0.0:
             kin_logo = kin_logo.rotate(-ang, resample=Image.Resampling.BICUBIC, expand=True)
-        pad = 120
-        padded = Image.new("RGBA", (kin_logo.width + pad * 2, kin_logo.height + pad * 2), (0, 0, 0, 0))
-        padded.paste(kin_logo, (pad, pad), kin_logo)
-        return apply_all_shaders_to_layer(padded)
+
+        g_pad = (int(float(glow_opts.get("size", 0))) * 2) if is_fx_on(glow_opts) else 0
+        c_pad = abs(int(float(chromatic_opts.get("intensity", 0)))) if is_fx_on(chromatic_opts) else 0
+        s_pad = abs(int(float(slice_opts.get("intensity", 0)))) if is_fx_on(slice_opts) else 0
+        pad = g_pad + c_pad + s_pad
+
+        if pad > 0:
+            padded = Image.new("RGBA", (kin_logo.width + pad * 2, kin_logo.height + pad * 2), (0, 0, 0, 0))
+            padded.paste(kin_logo, (pad, pad), kin_logo)
+            return apply_all_shaders_to_layer(padded)
+        return apply_all_shaders_to_layer(kin_logo)
 
     # 2. Extract pure hollow contour outline layer
     blank_sil = Image.new("RGBA", rest_logo.size, (0, 0, 0, 0))
@@ -1544,7 +1560,7 @@ def generate_background_mosaic(canvas_w, canvas_h, mosaic_items, mosaic_opts, fa
 # Main Launcher Application Class
 # ===============================
 class LauncherApp:
-    """Renders the full-screen or windowed launcher synchronized with Bazooktail v1.0.0"""
+    """Renders the full-screen or windowed launcher synchronized with Bazooktail v1.0.1"""
 
     def __init__(self, root, cfg_filename="Launcher.json"):
         """Initializes the main window, loads JSON configuration, and builds the scene."""
@@ -1594,6 +1610,10 @@ class LauncherApp:
             highlightthickness=0,
         )
         self.canvas.pack(fill="both", expand=True)
+
+        self.canvas.bind("<Motion>", self._on_canvas_mouse_move)
+        self.canvas.bind("<Leave>", lambda e: self.deselect_all())
+        self.canvas.bind("<Button-1>", self._on_canvas_mouse_click)
 
         # Build complete scene (loading screen, pre-rendered effects, background/mosaic, and buttons)
         self._build_scene(is_reload=False)
@@ -1999,7 +2019,7 @@ class LauncherApp:
         self.pregenerated_frames[key] = pool
 
     def build_button_interface(self, section, sec_data, click_callback):
-        """Places a button on the canvas centered on its layout footprint and binds hover/click events."""
+        """Places a button on the canvas centered on its layout footprint and registers its exact hitbox."""
         raw_logo = str(get_json_val(sec_data, ["logo_path"], ""))
         logo_path = resolve_path(raw_logo)
         bg_hover_path = resolve_path(str(get_json_val(sec_data, ["bg_hover"], "")))
@@ -2032,11 +2052,9 @@ class LauncherApp:
             cx = x + (w // 2)
             cy = y + (h // 2)
             btn_item = self.canvas.create_image(cx, cy, image=img_normal, anchor="center", tags=group_tag)
-            self.setup_button_hover(btn_item, section, cx, cy, bg_hover_path, group_tag, click_callback)
-            self.canvas.tag_bind(group_tag, "<Button-1>", click_callback)
+            self.setup_button_hover(btn_item, section, x, y, w, h, bg_hover_path, click_callback)
         else:
             rect_item, _ = self.create_missing_logo_placeholder(x, y, w, h, raw_logo, group_tag)
-            self.canvas.tag_bind(group_tag, "<Button-1>", click_callback)
 
             def on_placeholder_enter(e=None):
                 if self.mosaic_mode <= 0 and bg_hover_path:
@@ -2046,16 +2064,23 @@ class LauncherApp:
                 if self.mosaic_mode <= 0 and (bg_hover_path or self.bg_transition):
                     self.set_background(self.default_bg_path)
 
-            self.canvas.tag_bind(group_tag, "<Enter>", on_placeholder_enter)
-            self.canvas.tag_bind(group_tag, "<Leave>", on_placeholder_leave)
-            self.nav_items.append({"item": rect_item, "enter": on_placeholder_enter, "leave": on_placeholder_leave, "click": click_callback})
+            self.nav_items.append({
+                "item": rect_item,
+                "hitbox": (x, y, x + w, y + h),
+                "enter": on_placeholder_enter,
+                "leave": on_placeholder_leave,
+                "click": click_callback
+            })
 
-    def setup_button_hover(self, btn_item, key, cx, cy, bg_hover_path, group_tag, click_callback):
-        """Binds 60-FPS hover animation playback, SPIN inertia physics, and widget-level vibe."""
+    #def setup_button_hover(self, btn_item, key, cx, cy, bg_hover_path, group_tag, click_callback):
+    def setup_button_hover(self, btn_item, key, x, y, w, h, bg_hover_path, click_callback):
+        """Registers 60-FPS hover animation playback, SPIN inertia physics, and exact hitbox bounds."""
         frame_idx = 0
-        raw_logo, w, h, base_angle, fx, scaled_l_opts = self.rest_images_cache[key]
+        raw_logo, _, _, base_angle, fx, scaled_l_opts = self.rest_images_cache[key]
         is_spin = (fx["rotation"]["mode"] == 2 and fx["rotation"]["frequency"] == 0.0)
         l_mode = fx["line"]["mode"]
+        cx = x + (w // 2)
+        cy = y + (h // 2)
 
         def update_effect_loop():
             """Advances one 16ms (60 FPS) animation tick."""
@@ -2131,6 +2156,7 @@ class LauncherApp:
         def on_enter(e=None):
             """Starts hover background transition and 60-FPS effect loop."""
             nonlocal frame_idx
+            self.canvas.tag_raise(btn_item)
             if self.mosaic_mode <= 0 and bg_hover_path:
                 self.set_background(bg_hover_path)
 
@@ -2157,27 +2183,43 @@ class LauncherApp:
 
             if is_spin and key in self.spin_states:
                 self.spin_states[key]["is_hovered"] = False
-                self.selected_nav_index = -1
                 return
 
             stop_effect_loop()
             if f"{key}_normal" in self.images_cache:
                 self.canvas.itemconfig(btn_item, image=self.images_cache[f"{key}_normal"])
                 self.canvas.coords(btn_item, cx, cy)
-            self.selected_nav_index = -1
 
-        def mouse_enter_wrapper(e):
-            """Synchronizes mouse hover with keyboard navigation index."""
-            for idx, nav_data in enumerate(self.nav_items):
-                if nav_data["item"] == btn_item:
-                    self.deselect_all()
-                    self.selected_nav_index = idx
-                    on_enter(e)
-                    break
+        self.nav_items.append({
+            "item": btn_item,
+            "hitbox": (x, y, x + w, y + h),
+            "enter": on_enter,
+            "leave": on_leave,
+            "click": click_callback
+        })
 
-        self.canvas.tag_bind(group_tag, "<Enter>", mouse_enter_wrapper)
-        self.canvas.tag_bind(group_tag, "<Leave>", on_leave)
-        self.nav_items.append({"item": btn_item, "enter": on_enter, "leave": on_leave, "click": click_callback})
+    def _on_canvas_mouse_move(self, event):
+        """Routes hover enter/leave cleanly using each button's exact resting hitbox."""
+        hovered_idx = -1
+        for idx, nav_data in enumerate(self.nav_items):
+            hx0, hy0, hx1, hy1 = nav_data["hitbox"]
+            if hx0 <= event.x <= hx1 and hy0 <= event.y <= hy1:
+                hovered_idx = idx
+                break
+
+        if hovered_idx != self.selected_nav_index:
+            self.deselect_all()
+            if hovered_idx != -1:
+                self.selected_nav_index = hovered_idx
+                self.nav_items[hovered_idx]["enter"]()
+
+    def _on_canvas_mouse_click(self, event):
+        """Triggers click action only if cursor is inside a button's exact resting hitbox."""
+        for nav_data in self.nav_items:
+            hx0, hy0, hx1, hy1 = nav_data["hitbox"]
+            if hx0 <= event.x <= hx1 and hy0 <= event.y <= hy1:
+                nav_data["click"]()
+                break
 
     def trigger_hot_reload(self):
         """Reloads Launcher.json from disk on F5 and rebuilds the scene seamlessly."""
